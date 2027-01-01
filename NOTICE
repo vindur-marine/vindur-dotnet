@@ -1,10 +1,17 @@
 Vindur Marine libraries for .NET
 
-The CAN frame model, NMEA 2000 codec, generator and tests are derived from
+The CAN frame model, NMEA 2000 codec and generator, Yacht Devices RAW codec,
+SocketCAN transport, NMEA 0183 formatting helpers and tests are derived from
 signalk-net (https://github.com/vindur-marine/signalk-net).
 Copyright 2026–2027 signalk-net contributors. Apache License, Version 2.0.
 Vindur contributors extracted the libraries, changed their namespaces and
 packaging, separated application stream conventions and added generation checks.
+The RAW codec preserves report direction, the NMEA 0183 codec adds parsing,
+and the Linux transport adds frame validation and nonblocking writes.
+
+VindurMarine.SocketCan depends on SocketCANSharp 0.13.0.
+Copyright (c) 2021, Derek Will. BSD 3-Clause License.
+See src/VindurMarine.SocketCan/NOTICE for the full license and attribution.
 
 VindurMarine.Nmea2000 uses definitions from CANboat v6.2.0.
 (C) 2009-2025, Kees Verruijt, Harlingen, The Netherlands.

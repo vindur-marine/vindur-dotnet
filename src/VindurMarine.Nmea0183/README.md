@@ -10,11 +10,12 @@ using VindurMarine.Nmea0183;
 var sentence = Nmea0183Codec.Sentence("GP", "RMC", "123519", "A");
 if (Nmea0183Codec.TryParse(sentence, out var parsed))
 {
-    Console.WriteLine($"{parsed!.Talker}{parsed.Type}: {string.Join(',', parsed.Fields)}");
+    Console.WriteLine($"{parsed.Talker}{parsed.Type}: {string.Join(',', parsed.Fields)}");
 }
 ```
 
-Parsing validates the sentence address and XOR checksum, accepts `$` and `!`
+Parsing validates a two-letter talker, a three-character sentence type and
+the XOR checksum. It accepts `$` and `!`
 prefixes, preserves empty comma-delimited fields, and accepts an optional final
 CRLF. Formatting does not append CRLF; transports are responsible for line
 endings. This package does not perform state lookup, freshness or quality

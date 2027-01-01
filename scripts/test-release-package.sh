@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-for name in VindurMarine.Nmea2000 VindurMarine.Can; do
+for name in VindurMarine.Nmea2000 VindurMarine.Can VindurMarine.YachtDevices VindurMarine.SocketCan VindurMarine.Nmea0183; do
   version=$(dotnet msbuild "src/$name/$name.csproj" -getProperty:Version)
   file=$(sh scripts/release-package.sh "$name-v$version")
   test "$file" = "$name.$version.nupkg"

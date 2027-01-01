@@ -1,12 +1,18 @@
 # Vindur Marine libraries for .NET
 
-Two independent libraries for .NET 10. Each package can be used on its own
-and has no runtime package dependencies.
+Five .NET 10 libraries for reading and writing marine data. Choose a codec
+for a wire format or use the Linux transport to exchange CAN frames.
 
 | Package | API |
 | --- | --- |
 | [VindurMarine.Nmea2000](src/VindurMarine.Nmea2000/README.md) | Typed NMEA 2000 PGN records, lookups, encoding, decoding, CAN identifiers and fast-packet assembly and fragmentation |
 | [VindurMarine.Can](src/VindurMarine.Can/README.md) | `CanFrame` with an identifier, payload, extended-frame flag and bus name |
+| [VindurMarine.YachtDevices](src/VindurMarine.YachtDevices/README.md) | Parse and format Yacht Devices RAW commands and timestamped receive and transmit reports |
+| [VindurMarine.SocketCan](src/VindurMarine.SocketCan/README.md) | Read and send classical CAN frames on Linux, with optional controller diagnostics |
+| [VindurMarine.Nmea0183](src/VindurMarine.Nmea0183/README.md) | Format and parse checksummed NMEA 0183 sentences, coordinates, UTC times and display units |
+
+The codecs and frame model have no runtime package dependencies. The SocketCAN
+transport uses `VindurMarine.Can` and `SocketCANSharp` and requires Linux for I/O.
 
 ## Upstream projects and license
 
@@ -17,8 +23,10 @@ C# records, lookups and the registry from it.
 
 The [CANboat analyzer](https://github.com/canboat/canboat/tree/v6.2.0/analyzer)
 and [canboatjs](https://github.com/canboat/canboatjs) served as references for
-field encoding and special values. Applications supply their own transport,
-routing and mapping to higher-level data models.
+field encoding and special values. The Linux transport uses Derek Will's
+[SocketCANSharp](https://github.com/derek-will/SocketCANSharp) under the
+[BSD 3-Clause license](src/VindurMarine.SocketCan/NOTICE). Applications control
+routing, filtering and mapping to higher-level data models.
 
 See [NOTICE](NOTICE) for attribution and changes, and [LICENSE](LICENSE) for
 the Apache License, Version 2.0. Each package includes the license, its own
@@ -54,6 +62,8 @@ sh scripts/verify-packages.sh
 To test a package locally, add `artifacts/packages` as a local NuGet source
 in the consuming project and reference the exact version you packed. The
 verification script restores each package in isolation using an empty cache.
+Only the SocketCAN example needs NuGet.org for its dependencies. It tests
+frame conversion without opening an interface.
 
 To regenerate the committed sources after an intentional definition change,
 run `dotnet run -c Release --project tools/n2k-codegen`. Review the generated

@@ -10,12 +10,10 @@ using VindurMarine.Can;
 using VindurMarine.SocketCan;
 
 using var connection = new SocketCanConnection("can0");
-connection.Send(new CanFrame(0x123, [0x01, 0x02], Extended: false, Bus: "can0"));
-
 if (connection.TryRead(out var rawFrame, out var size) &&
     SocketCanFrameCodec.TryDecode(rawFrame, size, "can0", out var frame))
 {
-    Console.WriteLine(Convert.ToHexString(frame!.Data));
+    Console.WriteLine(Convert.ToHexString(frame.Data));
 }
 ```
 
@@ -25,8 +23,9 @@ FD frames. The codec accepts only 16-byte classical data frames, copies payload
 bytes, strips identifier flags and rejects RTR, error and CAN FD frames.
 
 Set `monitorErrors: true` to subscribe to controller, overflow, counter,
-transmit-timeout, bus-off and controller-restart error notifications. Noisy
-per-frame protocol and bus-error notifications are not enabled. Applications
+transmit-timeout, bus-off, lost arbitration, missing ACK, protocol, transceiver
+and controller-restart notifications. The high-volume `CAN_ERR_BUSERROR`
+class is excluded. Applications
 decide how to report, retry or recover from those low-level events.
 
 This package is Linux-only and uses SocketCAN. It depends on

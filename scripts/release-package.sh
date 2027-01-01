@@ -3,7 +3,8 @@ set -eu
 cd "$(dirname "$0")/.."
 
 # Use project metadata for the filename. Never interpolate a tag into a path.
-for name in VindurMarine.Nmea2000 VindurMarine.Can; do
+for name in VindurMarine.Nmea2000 VindurMarine.Can VindurMarine.YachtDevices VindurMarine.SocketCan VindurMarine.Nmea0183; do
+  case "$1" in "$name"-v*) ;; *) continue ;; esac
   version=$(dotnet msbuild "src/$name/$name.csproj" -getProperty:Version)
   if [ "$1" = "$name-v$version" ]; then
     file="$name.$version.nupkg"

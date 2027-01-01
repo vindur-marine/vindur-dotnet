@@ -1,3 +1,7 @@
+// Adapted for Vindur Marine. See the repository NOTICE for original copyright and attribution.
+// SPDX-License-Identifier: Apache-2.0
+
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 
@@ -10,14 +14,18 @@ public static class Nmea0183Codec
     public static string Checksum(string body)
     {
         ArgumentNullException.ThrowIfNull(body);
+        return ComputeChecksum(body).ToString("X2", CultureInfo.InvariantCulture);
+    }
 
+    private static byte ComputeChecksum(ReadOnlySpan<char> body)
+    {
         byte checksum = 0;
         foreach (var ch in body)
         {
             checksum ^= (byte)ch;
         }
 
-        return checksum.ToString("X2", CultureInfo.InvariantCulture);
+        return checksum;
     }
 
     /// <summary>Composes a dollar-prefixed sentence without a trailing CRLF.</summary>
@@ -28,6 +36,9 @@ public static class Nmea0183Codec
     /// <summary>Composes a sentence with the specified prefix, without a trailing CRLF.</summary>
     /// <remarks>Null fields are emitted as empty fields. The prefix must be '$' or '!'.</remarks>
     public static string Sentence(char prefix, string talker, string type, params string?[] fields)
+        => Compose(prefix, talker, type, fields);
+
+    private static string Compose(char prefix, string talker, string type, IReadOnlyList<string?> fields)
     {
         ArgumentNullException.ThrowIfNull(talker);
         ArgumentNullException.ThrowIfNull(type);
@@ -37,41 +48,36 @@ public static class Nmea0183Codec
             throw new ArgumentOutOfRangeException(nameof(prefix), "NMEA prefixes must be '$' or '!'.");
         }
 
+        if (talker.Length != 2 || !IsAsciiLetters(talker) || type.Length != 3 || !IsAsciiLettersOrDigits(type))
+            throw new ArgumentException("Expected a two-letter talker and three-character sentence type.");
+
         var body = new StringBuilder().Append(talker).Append(type);
         foreach (var field in fields)
         {
+            if (field is not null && field.Any(ch => ch is < ' ' or > '~' or ',' or '*' or '$' or '!'))
+                throw new ArgumentException("Fields must contain printable ASCII without sentence delimiters.", nameof(fields));
             body.Append(',').Append(field ?? string.Empty);
         }
 
-        return string.Concat(prefix, body.ToString(), "*", Checksum(body.ToString()));
+        var text = body.ToString();
+        return string.Concat(prefix, text, "*", Checksum(text));
     }
 
     /// <summary>Formats a parsed sentence using its prefix, delimiter, and fields.</summary>
     public static string Sentence(NmeaSentence sentence)
     {
         ArgumentNullException.ThrowIfNull(sentence);
-        if (sentence.Prefix is not ('$' or '!'))
-        {
-            throw new ArgumentException("NMEA prefixes must be '$' or '!'.", nameof(sentence));
-        }
-
         if (sentence.Delimiter != ',')
         {
             throw new ArgumentException("NMEA field delimiter must be ','.", nameof(sentence));
         }
 
-        var body = new StringBuilder().Append(sentence.Talker).Append(sentence.Type);
-        foreach (var field in sentence.Fields)
-        {
-            body.Append(sentence.Delimiter).Append(field);
-        }
-
-        return string.Concat(sentence.Prefix, body.ToString(), "*", Checksum(body.ToString()));
+        return Compose(sentence.Prefix, sentence.Talker, sentence.Type, sentence.Fields);
     }
 
     /// <summary>Parses a checksum-protected NMEA 0183 sentence.</summary>
     /// <remarks>A single terminal CRLF is accepted. The output does not include it.</remarks>
-    public static bool TryParse(string? line, out NmeaSentence? sentence)
+    public static bool TryParse(string? line, [NotNullWhen(true)] out NmeaSentence? sentence)
     {
         sentence = null;
         if (line is null)
@@ -111,15 +117,14 @@ public static class Nmea0183Codec
         }
 
         var body = input[1..checksumSeparator];
-        if (body.IsEmpty || !byte.TryParse(Checksum(body.ToString()), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var actualChecksum)
-            || expectedChecksum != actualChecksum)
+        if (body.ContainsAny('$', '!') || expectedChecksum != ComputeChecksum(body))
         {
             return false;
         }
 
         var delimiterIndex = body.IndexOf(',');
         var address = delimiterIndex < 0 ? body : body[..delimiterIndex];
-        if (address.Length < 3)
+        if (address.Length != 5)
         {
             return false;
         }

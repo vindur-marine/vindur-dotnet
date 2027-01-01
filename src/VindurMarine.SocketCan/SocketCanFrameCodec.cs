@@ -1,6 +1,7 @@
 // Adapted from the original CAN plugin. Copyright 2026–2027 the original contributors.
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Diagnostics.CodeAnalysis;
 using CanFrame = VindurMarine.Can.CanFrame;
 using NativeCanFrame = SocketCANSharp.CanFrame;
 using NativeCanFdFrame = SocketCANSharp.CanFdFrame;
@@ -17,7 +18,7 @@ public static class SocketCanFrameCodec
     private const uint SffMask = 0x000007ff;
 
     /// <summary>Decodes one classical CAN data frame. Invalid or unsupported frames return false.</summary>
-    public static bool TryDecode(NativeCanFdFrame input, int size, string bus, out CanFrame? frame)
+    public static bool TryDecode(NativeCanFdFrame input, int size, string bus, [NotNullWhen(true)] out CanFrame? frame)
     {
         frame = null;
         if (size != 16 || input.Data is null || input.Length > 8 || input.Length > input.Data.Length ||

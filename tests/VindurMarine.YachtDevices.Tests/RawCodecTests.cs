@@ -68,6 +68,8 @@ public class RawCodecTests
     [InlineData("19F51323 01\n")]
     [InlineData("19F51323 01\r")]
     [InlineData("19F51323 01\0")]
+    [InlineData("19F51323 0\0")]
+    [InlineData("19F5132\0 01")]
     [InlineData(" 19F51323 01")]
     [InlineData("19F51323 01 ")]
     public void Rejects_malformed_or_noncanonical_records(string? line)

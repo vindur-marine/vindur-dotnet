@@ -1,11 +1,17 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/VindurMarine.Can/VindurMarine.Can.csproj" />
+    <Project Path="src/VindurMarine.Nmea0183/VindurMarine.Nmea0183.csproj" />
     <Project Path="src/VindurMarine.Nmea2000/VindurMarine.Nmea2000.csproj" />
+    <Project Path="src/VindurMarine.SocketCan/VindurMarine.SocketCan.csproj" />
+    <Project Path="src/VindurMarine.YachtDevices/VindurMarine.YachtDevices.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/VindurMarine.Can.Tests/VindurMarine.Can.Tests.csproj" />
+    <Project Path="tests/VindurMarine.Nmea0183.Tests/VindurMarine.Nmea0183.Tests.csproj" />
     <Project Path="tests/VindurMarine.Nmea2000.Tests/VindurMarine.Nmea2000.Tests.csproj" />
+    <Project Path="tests/VindurMarine.SocketCan.Tests/VindurMarine.SocketCan.Tests.csproj" />
+    <Project Path="tests/VindurMarine.YachtDevices.Tests/VindurMarine.YachtDevices.Tests.csproj" />
     <Project Path="tests/VindurMarine.N2kCodegen.Tests/VindurMarine.N2kCodegen.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">

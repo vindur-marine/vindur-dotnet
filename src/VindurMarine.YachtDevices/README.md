@@ -15,7 +15,7 @@ var command = RawCodec.FormatCommand(0x19F51323, [0x01, 0x02]);
 var nextReport = RawCodec.FormatReport(0x19F51323, [0x01, 0x02], DateTimeOffset.UtcNow, 'T');
 ```
 
-The parser accepts a hexadecimal identifier followed by one to eight
+The parser accepts an eight-digit hexadecimal identifier followed by one to eight
 two-digit hexadecimal bytes. Reports may also include a UTC `HH:mm:ss.fff`
 time-of-day and an uppercase `R` or `T` direction. Multiple spaces between
 fields and one final CRLF are accepted; the line, including CRLF, cannot exceed

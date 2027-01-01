@@ -29,7 +29,8 @@ public static class RawCodec
     public static bool TryParse(string? line, out RawRecord record)
     {
         record = default;
-        if (line is null || line.Length == 0 || line.Length > MaxLength)
+        // Numeric TryParse accepts trailing NUL characters, even with hex styles.
+        if (line is null || line.Length == 0 || line.Length > MaxLength || line.Contains('\0'))
         {
             return false;
         }
@@ -45,27 +46,15 @@ public static class RawCodec
             return false;
         }
 
-        var tokens = new List<Range>(11);
-        var start = 0;
-        for (var i = 0; i <= content.Length; i++)
-        {
-            if (i != content.Length && content[i] != ' ')
-            {
-                continue;
-            }
-
-            if (i > start)
-            {
-                tokens.Add(start..i);
-            }
-
-            start = i + 1;
-        }
+        // At most eleven fields: timestamp, direction, identifier and eight bytes.
+        // An extra slot makes overflow distinguishable from a full record.
+        Span<Range> tokens = stackalloc Range[12];
+        var count = content.Split(tokens, ' ', StringSplitOptions.RemoveEmptyEntries);
 
         var idIndex = 0;
         string? timestamp = null;
         char? direction = null;
-        if (tokens.Count >= 4
+        if (count >= 4
             && IsTimestamp(content[tokens[0]])
             && IsDirection(content[tokens[1]]))
         {
@@ -74,7 +63,7 @@ public static class RawCodec
             idIndex = 2;
         }
 
-        if (tokens.Count - idIndex < 2 || tokens.Count - idIndex > 9)
+        if (count - idIndex < 2 || count - idIndex > 9)
         {
             return false;
         }
@@ -87,7 +76,7 @@ public static class RawCodec
             return false;
         }
 
-        var data = new byte[tokens.Count - idIndex - 1];
+        var data = new byte[count - idIndex - 1];
         for (var i = 0; i < data.Length; i++)
         {
             var dataToken = content[tokens[idIndex + i + 1]];

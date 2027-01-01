@@ -97,11 +97,21 @@ public sealed class Nmea0183CodecTests
     [Fact]
     public void TryParse_rejects_invalid_addresses_even_with_a_valid_checksum()
     {
-        foreach (var address in new[] { "GP", "1PRMC", "GＰRMC", "GP/RMC", "GP RMC" })
+        foreach (var address in new[] { "GP", "GPX", "GPRMCX", "1PRMC", "GＰRMC", "GP/RMC", "GP RMC" })
         {
             var line = $"${address}*{Nmea0183Codec.Checksum(address)}";
             Nmea0183Codec.TryParse(line, out var sentence).Should().BeFalse(address);
             sentence.Should().BeNull();
+        }
+    }
+
+    [Fact]
+    public void Fields_cannot_embed_a_new_record_or_an_extra_field()
+    {
+        foreach (var field in new[] { "A\r\n$GPRMC", "A*00", "1,2", "Å" })
+        {
+            var compose = () => Nmea0183Codec.Sentence("II", "RMC", field);
+            compose.Should().Throw<ArgumentException>();
         }
     }
 
