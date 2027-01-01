@@ -1,0 +1,7 @@
+VindurMarine.Nmea0183
+
+Copyright 2026–2027 the original contributors.
+The NMEA 0183 formatter and unit helpers were reorganized as a standalone library
+by Vindur Marine.
+Licensed under the Apache License, Version 2.0. See LICENSE.
+Source credits: https://github.com/vindur-marine/vindur-dotnet/blob/main/NOTICE
