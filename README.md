@@ -58,24 +58,3 @@ verification script restores each package in isolation using an empty cache.
 To regenerate the committed sources after an intentional definition change,
 run `dotnet run -c Release --project tools/n2k-codegen`. Review the generated
 diff, update the upstream version and credits, and run the tests again.
-
-## Releasing one package
-
-Pull requests, pushes to `main` and manual workflow runs build and test both
-packages. Download the `packages` artifact to review them. Publishing is off
-by default. Each library has its own `<Version>` in its `.csproj`.
-
-1. Protect the GitHub environment `nuget.org` with required reviewers. Restrict
-   deployments to release tags and review the commit and package before approval.
-2. In [NuGet.org Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing),
-   select the package owner. Trust `vindur-marine/vindur-dotnet`, workflow
-   filename `nuget.yml`, environment `nuget.org`. Limit the policy to
-   `VindurMarine.Nmea2000` and `VindurMarine.Can` (one per line). Allow new
-   packages for the first publication.
-3. Set `NUGET_USER` in that GitHub environment to the NuGet.org username that
-   created the policy. After verifying the approval rules, set the repository
-   variable `NUGET_PUBLISH_ENABLED` to `true`. No long-lived API key is needed.
-4. Publish a stable GitHub release with a tag matching one project version, such
-   as `VindurMarine.Nmea2000-v0.1.0` or `VindurMarine.Can-v0.1.0`. After environment approval,
-   the workflow verifies the package digest and exchanges a GitHub OIDC token
-   for a temporary NuGet API key. Only the selected package is pushed.
