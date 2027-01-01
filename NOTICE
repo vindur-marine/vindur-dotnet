@@ -1,0 +1,19 @@
+Vindur Marine libraries for .NET
+
+The CAN frame model, NMEA 2000 codec, generator and tests are derived from
+signalk-net (https://github.com/vindur-marine/signalk-net).
+Copyright 2026–2027 signalk-net contributors. Apache License, Version 2.0.
+Vindur contributors extracted the libraries, changed their namespaces and
+packaging, separated application stream conventions and added generation checks.
+
+VindurMarine.Nmea2000 uses definitions from CANboat v6.2.0.
+(C) 2009-2025, Kees Verruijt, Harlingen, The Netherlands.
+https://github.com/canboat/canboat/blob/v6.2.0/docs/canboat.xml
+Licensed under the Apache License, Version 2.0. The generator reads the
+unmodified XML and converts the PGN definitions and lookups into C# source.
+
+The CANboat analyzer and canboatjs informed the codec's field handling.
+The separation of decoding from application mapping follows the approach
+used by canboatjs and Signal K's n2k-signalk.
+https://github.com/canboat/canboatjs
+https://github.com/SignalK/n2k-signalk

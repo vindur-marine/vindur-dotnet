@@ -1,0 +1,14 @@
+VindurMarine.Nmea2000
+
+Copyright 2026–2027 the original contributors.
+Vindur Marine reorganized the codec as a standalone library and regenerated
+the typed C# records, lookups and registry from the unmodified CANboat XML.
+Source credits: https://github.com/vindur-marine/vindur-dotnet/blob/main/NOTICE
+
+CANboat v6.2.0 definitions
+(C) 2009-2025, Kees Verruijt, Harlingen, The Netherlands.
+https://github.com/canboat/canboat/blob/v6.2.0/docs/canboat.xml
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+The CANboat analyzer and canboatjs informed field handling.
+https://github.com/canboat/canboatjs

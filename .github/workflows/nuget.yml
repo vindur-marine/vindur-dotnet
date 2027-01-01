@@ -1,0 +1,83 @@
+name: Build and test Vindur Marine packages
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      package: ${{ steps.select.outputs.package }}
+      digest: ${{ steps.select.outputs.digest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: 10.0.x
+      - run: sh scripts/verify-codegen.sh
+      - run: dotnet test VindurMarine.slnx -c Release
+      - run: dotnet pack VindurMarine.slnx -c Release --no-build -o artifacts/packages
+      - run: sh scripts/verify-packages.sh
+      - run: sh scripts/test-release-package.sh
+      - name: Select the verified package for this release
+        if: github.event_name == 'release'
+        id: select
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          file=$(sh scripts/release-package.sh "$TAG")
+          digest=$(sha256sum "artifacts/packages/$file")
+          echo "package=$file" >> "$GITHUB_OUTPUT"
+          echo "digest=${digest%% *}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: packages
+          path: artifacts/packages/VindurMarine.*.nupkg
+          if-no-files-found: error
+
+  publish:
+    needs: verify
+    if: >-
+      github.repository == 'vindur-marine/vindur-dotnet' &&
+      github.event_name == 'release' && github.event.action == 'published' &&
+      !github.event.release.prerelease && vars.NUGET_PUBLISH_ENABLED == 'true'
+    environment: nuget.org
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PACKAGE: ${{ needs.verify.outputs.package }}
+    steps:
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: packages
+      - name: Verify the selected package before requesting credentials
+        env:
+          DIGEST: ${{ needs.verify.outputs.digest }}
+        run: |
+          test -n "$PACKAGE" && test -n "$DIGEST"
+          printf '%s  %s\n' "$DIGEST" "$PACKAGE" | sha256sum -c -
+      - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        id: login
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Publish the approved package
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "$PACKAGE" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <Version>0.1.0</Version>
+    <Description>CAN frame model for .NET 10 with standard and extended identifiers, payload bytes and a bus name.</Description>
+    <PackageTags>CAN;CANbus;marine;VindurMarine</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Update="README.md;NOTICE" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
