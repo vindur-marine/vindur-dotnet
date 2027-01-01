@@ -1,0 +1,23 @@
+# VindurMarine.Nmea0183
+
+`VindurMarine.Nmea0183` provides pure NMEA 0183 sentence parsing and formatting,
+field helpers, and common SI-to-display-unit conversions for .NET 10. It has no
+runtime dependencies beyond .NET.
+
+```csharp
+using VindurMarine.Nmea0183;
+
+var sentence = Nmea0183Codec.Sentence("GP", "RMC", "123519", "A");
+if (Nmea0183Codec.TryParse(sentence, out var parsed))
+{
+    Console.WriteLine($"{parsed!.Talker}{parsed.Type}: {string.Join(',', parsed.Fields)}");
+}
+```
+
+Parsing validates the sentence address and XOR checksum, accepts `$` and `!`
+prefixes, preserves empty comma-delimited fields, and accepts an optional final
+CRLF. Formatting does not append CRLF; transports are responsible for line
+endings. This package does not perform state lookup, freshness or quality
+checks, sentence scheduling, or I/O.
+
+[Source and attribution](https://github.com/vindur-marine/vindur-dotnet/blob/main/NOTICE) · [Apache-2.0](https://github.com/vindur-marine/vindur-dotnet/blob/main/LICENSE)
