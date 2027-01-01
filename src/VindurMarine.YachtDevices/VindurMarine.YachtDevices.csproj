@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <Version>0.1.0</Version>
+    <Description>Yacht Devices RAW line codec for .NET 10.</Description>
+    <PackageTags>YachtDevices;RAW;CAN;marine;VindurMarine</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Update="README.md;NOTICE" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
