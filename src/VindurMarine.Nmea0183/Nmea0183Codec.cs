@@ -10,6 +10,9 @@ namespace VindurMarine.Nmea0183;
 /// <summary>Formats and parses NMEA 0183 sentences without transport I/O.</summary>
 public static class Nmea0183Codec
 {
+    // NMEA 0183 permits 82 ASCII characters including the transport's CRLF.
+    private const int MaxLineLength = 80;
+
     /// <summary>Returns the two-digit uppercase XOR checksum for a sentence body.</summary>
     public static string Checksum(string body)
     {
@@ -54,6 +57,9 @@ public static class Nmea0183Codec
         var body = new StringBuilder().Append(talker).Append(type);
         foreach (var field in fields)
         {
+            // Reserve one comma, the prefix and the three-character checksum suffix.
+            if ((field?.Length ?? 0) > MaxLineLength - body.Length - 5)
+                throw new ArgumentException("NMEA sentence exceeds 82 characters including CRLF.", nameof(fields));
             if (field is not null && field.Any(ch => ch is < ' ' or > '~' or ',' or '*' or '$' or '!'))
                 throw new ArgumentException("Fields must contain printable ASCII without sentence delimiters.", nameof(fields));
             body.Append(',').Append(field ?? string.Empty);
@@ -91,7 +97,7 @@ public static class Nmea0183Codec
             input = input[..^2];
         }
 
-        if (input.Length < 7 || input[0] is not ('$' or '!'))
+        if (input.Length is < 9 or > MaxLineLength || input[0] is not ('$' or '!'))
         {
             return false;
         }
@@ -145,11 +151,21 @@ public static class Nmea0183Codec
 
     /// <summary>Latitude → (<c>ddmm.mmm</c>, N/S).</summary>
     public static (string field, string hemisphere) Latitude(double degrees)
-        => (FormatDegreesMinutes(Math.Abs(degrees), 2), degrees < 0 ? "S" : "N");
+    {
+        if (!double.IsFinite(degrees) || Math.Abs(degrees) > 90)
+            throw new ArgumentOutOfRangeException(nameof(degrees));
+
+        return (FormatDegreesMinutes(Math.Abs(degrees), 2), degrees < 0 ? "S" : "N");
+    }
 
     /// <summary>Longitude → (<c>dddmm.mmm</c>, E/W).</summary>
     public static (string field, string hemisphere) Longitude(double degrees)
-        => (FormatDegreesMinutes(Math.Abs(degrees), 3), degrees < 0 ? "W" : "E");
+    {
+        if (!double.IsFinite(degrees) || Math.Abs(degrees) > 180)
+            throw new ArgumentOutOfRangeException(nameof(degrees));
+
+        return (FormatDegreesMinutes(Math.Abs(degrees), 3), degrees < 0 ? "W" : "E");
+    }
 
     /// <summary>UTC time as <c>hhmmss.ss</c> (hundredths of a second).</summary>
     public static string Time(DateTimeOffset time)

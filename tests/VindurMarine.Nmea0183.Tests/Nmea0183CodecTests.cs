@@ -136,6 +136,51 @@ public sealed class Nmea0183CodecTests
     }
 
     [Fact]
+    public void Size_limit_reserves_two_bytes_for_the_transport_terminator()
+    {
+        var field = new string('A', 70);
+        var full = Nmea0183Codec.Sentence("II", "TXT", field);
+        full.Should().HaveLength(80);
+        Nmea0183Codec.TryParse(full + "\r\n", out _).Should().BeTrue();
+
+        var body = "IITXT," + field + "A";
+        var oversized = $"${body}*{Nmea0183Codec.Checksum(body)}";
+        Nmea0183Codec.TryParse(oversized, out _).Should().BeFalse();
+        Nmea0183Codec.TryParse(oversized + "\r\n", out _).Should().BeFalse();
+        var compose = () => Nmea0183Codec.Sentence("II", "TXT", field + "A");
+        compose.Should().Throw<ArgumentException>();
+    }
+
+    [Theory]
+    [InlineData(90.1)]
+    [InlineData(-90.1)]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    public void Latitude_rejects_values_outside_the_globe(double invalid)
+    {
+        var format = () => Nmea0183Codec.Latitude(invalid);
+        format.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [Theory]
+    [InlineData(180.1)]
+    [InlineData(-180.1)]
+    [InlineData(double.NaN)]
+    [InlineData(double.NegativeInfinity)]
+    public void Longitude_rejects_values_outside_the_globe(double invalid)
+    {
+        var format = () => Nmea0183Codec.Longitude(invalid);
+        format.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [Fact]
+    public void Coordinate_limits_are_valid()
+    {
+        Nmea0183Codec.Latitude(-90).Should().Be(("9000.000", "S"));
+        Nmea0183Codec.Longitude(180).Should().Be(("18000.000", "E"));
+    }
+
+    [Fact]
     public void Latitude_formats_degrees_minutes_and_hemisphere()
     {
         Nmea0183Codec.Latitude(48.1173).Should().Be(("4807.038", "N"));
